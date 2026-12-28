@@ -78,7 +78,7 @@ jobs:
               ;;
           esac
           { echo "modo=$MODO"; echo "tag=$TAG"; echo "ref=$ref"; } >>"$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ steps.modo.outputs.ref }}
           fetch-depth: 0
@@ -88,7 +88,7 @@ jobs:
         env:
           TAG: ${{ steps.modo.outputs.tag }}
         run: git merge-base --is-ancestor "$TAG^{commit}" origin/main
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - name: conferir
@@ -104,7 +104,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: go run ./cmd/hyphp-release -contribuidores
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: contribuidores
           path: internal/credits/contributors.json
@@ -115,13 +115,13 @@ jobs:
     needs: verificar
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.verificar.outputs.ref }}
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -140,7 +140,7 @@ jobs:
             fi
             echo 'C:\Program Files (x86)\NSIS' >>"$GITHUB_PATH"
           fi
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: contribuidores
           path: internal/credits
@@ -148,7 +148,7 @@ jobs:
         run: wails3 task windows:package
       - name: conferir
         run: go run ./cmd/hyphp-release -conferir-instalador bin/hyphp-amd64-installer.exe
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: bin/hyphp-amd64-installer.exe
@@ -159,20 +159,20 @@ jobs:
     needs: verificar
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.verificar.outputs.ref }}
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - name: wails3
         run: go install "github.com/wailsapp/wails/v3/cmd/wails3@$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v3)"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: contribuidores
           path: internal/credits
@@ -200,7 +200,7 @@ jobs:
           git diff --exit-code go.mod go.sum
       # Vários caminhos: o artefato guarda bin/HyPHP.dmg e build/darwin/*.sh
       # a partir da raiz do repositório.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos
           path: |
@@ -216,13 +216,13 @@ jobs:
     needs: verificar
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.verificar.outputs.ref }}
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -233,7 +233,7 @@ jobs:
           sudo apt-get install -y build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev
       - name: wails3
         run: go install "github.com/wailsapp/wails/v3/cmd/wails3@$(go list -m -f '{{.Version}}' github.com/wailsapp/wails/v3)"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: contribuidores
           path: internal/credits
@@ -267,7 +267,7 @@ jobs:
           done
           git diff --exit-code go.mod go.sum
       # Um só caminho: o artefato guarda só o hyphp.deb, sem o bin/.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux
           path: bin/hyphp.deb
@@ -284,19 +284,19 @@ jobs:
       TAG: ${{ needs.verificar.outputs.tag }}
       VERSAO: ${{ needs.verificar.outputs.versao }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.verificar.outputs.ref }}
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       # Sem nome: cada artefato numa pasta, dist/windows, dist/macos e dist/linux.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
       # O repositório vem de um segredo, não de uma variável: o log do Actions
       # é público e só valores de segredo saem mascarados.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: ${{ secrets.WEB }}
           ssh-key: ${{ secrets.HYPHP_WEB_DEPLOY_KEY }}
